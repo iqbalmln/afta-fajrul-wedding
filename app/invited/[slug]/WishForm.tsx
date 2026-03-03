@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 type Wish = {
   id: string;
@@ -17,6 +18,17 @@ type Props = {
   initialWishes: Wish[];
 };
 
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  return d.toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function WishForm({
   guestId,
   guestName,
@@ -24,17 +36,16 @@ export default function WishForm({
   initialWishes,
 }: Props) {
   const [wishes, setWishes] = useState<Wish[]>(initialWishes);
+  const [name, setName] = useState(guestName);
   const [attending, setAttending] = useState<boolean>(true);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(!!existingWish);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const myWish = existingWish ?? wishes.find((w) => w.guest_name === guestName);
-
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!message.trim() || !name.trim()) return;
 
     setLoading(true);
     setError("");
@@ -43,7 +54,7 @@ export default function WishForm({
       const res = await fetch("/api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guest_id: guestId, guest_name: guestName, message, attending }),
+        body: JSON.stringify({ guest_id: guestId, guest_name: name, message, attending }),
       });
 
       const data = await res.json();
@@ -60,127 +71,143 @@ export default function WishForm({
     }
   }
 
+  const myWish = existingWish ?? wishes.find((w) => w.guest_name === guestName);
+
   return (
-    <div className="w-full max-w-xl mx-auto">
-      {/* RSVP & Ucapan Form */}
-      <section className="mb-16">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-px flex-1 bg-[#D4C5B2]" />
-          <span className="font-cormorant text-[#A07850] text-lg tracking-widest uppercase text-sm">
-            Konfirmasi & Ucapan
-          </span>
-          <div className="h-px flex-1 bg-[#D4C5B2]" />
-        </div>
+    <section className="relative overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0">
+        <Image
+          src="/red-background.png"
+          alt=""
+          fill
+          className="object-cover object-center"
+        />
+      </div>
 
-        {submitted ? (
-          <div className="text-center py-6">
-            <p className="text-[#8B9E8C] font-medium mb-1">
-              {myWish?.attending ? "Sampai jumpa di hari istimewa kami ✦" : "Terima kasih atas doanya ✦"}
-            </p>
-            <p className="text-[#5C4A3A] italic text-sm mt-3 max-w-xs mx-auto">
-              &ldquo;{myWish?.message}&rdquo;
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Attending toggle */}
-            <div className="flex gap-3 justify-center">
-              <button
-                type="button"
-                onClick={() => setAttending(true)}
-                className={`px-6 py-2.5 text-sm border transition-all ${
-                  attending
-                    ? "bg-[#5C4A3A] text-[#FAF8F5] border-[#5C4A3A]"
-                    : "bg-transparent text-[#5C4A3A] border-[#D4C5B2] hover:border-[#5C4A3A]"
-                }`}
-              >
-                Hadir
-              </button>
-              <button
-                type="button"
-                onClick={() => setAttending(false)}
-                className={`px-6 py-2.5 text-sm border transition-all ${
-                  !attending
-                    ? "bg-[#5C4A3A] text-[#FAF8F5] border-[#5C4A3A]"
-                    : "bg-transparent text-[#5C4A3A] border-[#D4C5B2] hover:border-[#5C4A3A]"
-                }`}
-              >
-                Tidak Hadir
-              </button>
+      {/* Content */}
+      <div className="relative z-10 flex flex-col px-5 pt-12 pb-10 gap-8">
+        {/* Title */}
+        <h2
+          className="font-swirly text-[#FFDCDC] text-center"
+          style={{ fontSize: 40 }}
+        >
+          Send Your Wishes
+        </h2>
+
+        {/* Form card */}
+        <div
+          className="rounded-2xl p-6 flex flex-col gap-6"
+          style={{ backgroundColor: "#4F0703" }}
+        >
+          {submitted ? (
+            <div className="py-6 text-center">
+              <p className="text-[#FFDCDC] font-medium">
+                {myWish?.attending ? "Sampai jumpa di hari istimewa kami ✦" : "Terima kasih atas doanya ✦"}
+              </p>
+              <p className="text-white/70 italic text-sm mt-3">
+                &ldquo;{myWish?.message}&rdquo;
+              </p>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              {/* Full Name */}
+              <div className="flex flex-col gap-1">
+                <label className="text-white/90 text-sm">Full Name:</label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="w-full px-4 py-3 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none"
+                  style={{ backgroundColor: "rgba(40, 3, 3, 0.7)" }}
+                />
+              </div>
 
-            {/* Message */}
-            <div>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tulis ucapan dan doa Anda..."
-                rows={4}
-                required
-                className="w-full px-4 py-3 text-sm bg-white border border-[#D4C5B2] text-[#5C4A3A] placeholder-[#C4B5A5] focus:outline-none focus:border-[#A07850] resize-none transition-colors"
-              />
-            </div>
+              {/* Attendance */}
+              <div className="flex flex-col gap-1">
+                <label className="text-white/90 text-sm">
+                  Attendance (Will Attend / Unable to Attend):
+                </label>
+                <select
+                  value={attending ? "true" : "false"}
+                  onChange={(e) => setAttending(e.target.value === "true")}
+                  className="w-full px-4 py-3 rounded-lg text-sm text-white focus:outline-none appearance-none"
+                  style={{ backgroundColor: "rgba(40, 3, 3, 0.7)" }}
+                >
+                  <option value="true">Will Attend</option>
+                  <option value="false">Unable to Attend</option>
+                </select>
+              </div>
 
-            {error && (
-              <p className="text-red-500 text-sm text-center">{error}</p>
-            )}
+              {/* Message */}
+              <div className="flex flex-col gap-1">
+                <label className="text-white/90 text-sm">Your Message / Prayer:</label>
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={5}
+                  required
+                  className="w-full px-4 py-3 rounded-lg text-sm text-white placeholder-white/40 focus:outline-none resize-none"
+                  style={{ backgroundColor: "rgba(40, 3, 3, 0.7)" }}
+                />
+              </div>
 
-            <div className="text-center">
+              {error && (
+                <p className="text-red-300 text-sm text-center">{error}</p>
+              )}
+
               <button
                 type="submit"
-                disabled={loading || !message.trim()}
-                className="px-10 py-3 bg-[#8B9E8C] text-white text-sm tracking-widest uppercase hover:bg-[#7A8D7B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={loading || !message.trim() || !name.trim()}
+                className="w-full py-3 rounded-lg text-white text-sm tracking-widest transition-all disabled:opacity-50"
+                style={{ backgroundColor: "#760B05" }}
               >
-                {loading ? "Mengirim..." : "Kirim Ucapan"}
+                {loading ? "Sending..." : "Send"}
               </button>
-            </div>
-          </form>
-        )}
-      </section>
-
-      {/* Wishes Wall */}
-      <section>
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-px flex-1 bg-[#D4C5B2]" />
-          <span className="text-[#A07850] text-sm tracking-widest uppercase">
-            Ucapan & Doa
-          </span>
-          <div className="h-px flex-1 bg-[#D4C5B2]" />
+            </form>
+          )}
         </div>
 
-        {wishes.length === 0 ? (
-          <p className="text-center text-[#B5A898] text-sm py-8">
-            Belum ada ucapan. Jadilah yang pertama!
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {wishes.map((wish) => (
-              <div
-                key={wish.id}
-                className="bg-white border border-[#EDE8E3] p-5"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-medium text-[#5C4A3A] text-sm">
-                    {wish.guest_name}
-                  </span>
-                  <span
-                    className={`text-xs px-2 py-0.5 ${
-                      wish.attending
-                        ? "bg-[#E8F0E9] text-[#8B9E8C]"
-                        : "bg-[#F5F0EB] text-[#B5A898]"
-                    }`}
-                  >
-                    {wish.attending ? "Hadir" : "Tidak Hadir"}
-                  </span>
+        {/* Wishes list */}
+        <div className="flex flex-col rounded-xl overflow-y-auto" style={{ maxHeight: 340 }}>
+          {wishes.length === 0 ? (
+            <p className="text-center text-white/50 text-sm py-6">
+              No wishes yet. Be the first!
+            </p>
+          ) : (
+            wishes.map((wish, i) => (
+              <div key={wish.id}>
+                <div
+                  className="p-4 flex flex-col gap-3"
+                  style={{ backgroundColor: "#4F0703" }}
+                >
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[#FFDCDC] font-bold text-sm">
+                      {wish.guest_name}
+                    </span>
+                    <p className="text-[#FFDCDC] text-sm leading-relaxed">
+                      {wish.message}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 mt-1">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white/50">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span className="text-[#FFDCDC] font-light text-xs">
+                      {formatDate(wish.created_at)}
+                    </span>
+                  </div>
                 </div>
-                <p className="text-[#7A6A5A] text-sm leading-relaxed">
-                  {wish.message}
-                </p>
+                {i < wishes.length - 1 && (
+                  <div className="h-px mx-2" style={{ backgroundColor: "#400602" }} />
+                )}
               </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

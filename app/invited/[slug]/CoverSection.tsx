@@ -42,12 +42,12 @@ export default function CoverSection({
         </div>
 
         {/* Gradient overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/10 to-transparent" />
 
         {/* Content */}
-        <div className="relative z-10 flex flex-col min-h-svh px-8 pt-[78px] pb-14">
+        <div className="relative z-10 flex flex-col min-h-svh px-8 pt-19.5 pb-14">
           {/* Bismillah */}
-          <p className="font-cormorant text-white/80 text-sm italic text-center tracking-wide leading-relaxed">
+          <p className="font-inter text-white/80 text-xs italic text-center tracking-wide leading-relaxed">
             In the Name of Allah, the Most Gracious, the Most Merciful
           </p>
 
@@ -77,10 +77,10 @@ export default function CoverSection({
           </div>
 
           {/* Guest + Button */}
-          <div className="flex flex-col items-center gap-[38px] mt-[38px]">
-            <p className="font-cormorant text-white/90 text-base italic">
+          <div className="flex flex-col items-center gap-9.5 mt-9.5">
+            <p className="font-inter text-[#FFDCDC] text-base">
               To:{" "}
-              <span className="not-italic border-b border-white/60 pb-0.5 min-w-[130px] inline-block text-center">
+              <span className="not-italic border-b border-white/60 pb-0.5 min-w-32.5 inline-block text-center">
                 {guestName}
               </span>
             </p>

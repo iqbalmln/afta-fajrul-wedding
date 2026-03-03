@@ -14,15 +14,15 @@ export default function QuoteSection() {
       </div>
 
       {/* Quranic verse */}
-      <div className="relative z-10 px-10 pt-20 text-center">
-        <p className="font-cormorant italic text-white/90 text-[17px] leading-relaxed">
+      <div className="relative z-10 px-8 pt-20 text-center">
+        <p className="font-inter font-light italic text-[#FFDCDC] text-sm leading-relaxed">
           &ldquo;Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan
           pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa
           tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan
           sayang. Sungguh, pada yang demikian itu benar-benar terdapat
           tanda-tanda bagi kaum yang berpikir.&rdquo;
         </p>
-        <p className="font-cormorant font-bold text-white text-[17px] mt-3">
+        <p className="font-inter font-semibold text-[#FFDCDC] text-sm mt-3">
           (QS. Ar-Rum: 21)
         </p>
       </div>
@@ -89,7 +89,7 @@ export default function QuoteSection() {
             src="/flower.png"
             alt=""
             fill
-            className="object-contain object-left-bottom"
+            className="object-contain object-bottom-left"
           />
         </div>
         <div
@@ -100,7 +100,7 @@ export default function QuoteSection() {
             src="/flower.png"
             alt=""
             fill
-            className="object-contain object-left-bottom"
+            className="object-contain object-bottom-left"
           />
         </div>
       </div>

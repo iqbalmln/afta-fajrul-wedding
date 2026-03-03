@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist } from "next/font/google";
+import { Cormorant_Garamond, Geist, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -13,6 +13,12 @@ const cormorant = Cormorant_Garamond({
 const geist = Geist({
   variable: "--font-geist",
   subsets: ["latin"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["500"],
 });
 
 const swirly = localFont({
@@ -33,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className={`${cormorant.variable} ${geist.variable} ${swirly.variable} antialiased`}>
+      <body className={`${cormorant.variable} ${geist.variable} ${swirly.variable} ${inter.variable} antialiased`}>
         {children}
       </body>
     </html>

@@ -31,7 +31,7 @@ export default function CoupleSection({
 
       {/* Intro text */}
       <div className="relative z-10 text-center mb-12 px-4">
-        <p className="font-cormorant italic text-[#5C2A2A] text-base leading-relaxed">
+        <p className="font-inter italic text-[#5C2A2A] text-sm leading-relaxed">
           Dengan memohon rahmat dan ridho Allah SWT,
           <br />
           kami bermaksud menyelenggarakan pernikahan kami
@@ -41,11 +41,13 @@ export default function CoupleSection({
       {/* Bride — photo kiri, info kanan */}
       <div className="relative z-10 flex items-center gap-5 mb-14">
         {/* Photo + flower */}
-        <div className="relative flex-shrink-0" style={{ width: 200, height: 350 }}>
+        <div className="relative shrink-0" style={{ width: 200, height: 350 }}>
           {/* Red flower — top left, behind photo */}
           <div
             className="absolute"
-            style={{ top: -45, left: -40, zIndex: 0, width: 130, height: 130 }}
+            style={{
+              top: -45, left: -40, zIndex: 0, width: 130, height: 130, transform: 'scale(1.75)'
+            }}
           >
             <Image
               src="/red-flower-woman.png"
@@ -61,6 +63,11 @@ export default function CoupleSection({
               alt="Bride"
               fill
               className="object-contain"
+              style={{
+                left: 4,
+                top: -8,
+                transform: 'scale(1.5)',
+              }}
             />
           </div>
         </div>
@@ -99,11 +106,11 @@ export default function CoupleSection({
         </div>
 
         {/* Photo + flower */}
-        <div className="relative flex-shrink-0" style={{ width: 200, height: 350 }}>
+        <div className="relative shrink-0" style={{ width: 200, height: 350 }}>
           {/* Red flower — bottom right, behind photo */}
           <div
             className="absolute"
-            style={{ bottom: -45, right: -40, zIndex: 0, width: 130, height: 130 }}
+            style={{ bottom: -45, right: -40, zIndex: 0, width: 130, height: 130, transform: 'scale(1.75)' }}
           >
             <Image
               src="/red-flower-man.png"
@@ -119,6 +126,11 @@ export default function CoupleSection({
               alt="Groom"
               fill
               className="object-contain"
+              style={{
+                right: 4,
+                bottom: -8,
+                transform: 'scale(1.5)',
+              }}
             />
           </div>
         </div>
