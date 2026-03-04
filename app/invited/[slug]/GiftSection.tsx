@@ -1,7 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type BankAccount = {
   bank: string;
@@ -35,6 +39,61 @@ function CopyButton({ number }: { number: string }) {
 }
 
 export default function GiftSection() {
+  const flowerRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const accountsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Flower — fade + scale
+      gsap.from(flowerRef.current, {
+        opacity: 0,
+        scale: 0.6,
+        rotate: -20,
+        duration: 1.4,
+        ease: "back.out(1.7)",
+        scrollTrigger: {
+          trigger: flowerRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      // Text — fade + slide up
+      gsap.from(textRef.current, {
+        opacity: 0,
+        y: 30,
+        duration: 1.4,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: textRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      // Each bank account card — stagger fade + slide up
+      const accountEls = gsap.utils.toArray<HTMLElement>(
+        accountsRef.current?.children ?? []
+      );
+      accountEls.forEach((el) => {
+        gsap.from(el, {
+          opacity: 0,
+          y: 40,
+          duration: 1.2,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none reverse",
+          },
+        });
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section className="relative overflow-hidden bg-[#FAF8F5]">
       {/* Background */}
@@ -50,7 +109,7 @@ export default function GiftSection() {
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center px-8 pt-10 pb-14 gap-14">
         {/* Top flower */}
-        <div className="relative w-24 h-24">
+        <div ref={flowerRef} className="relative w-24 h-24">
           <Image
             src="/white-flower.png"
             alt=""
@@ -60,7 +119,7 @@ export default function GiftSection() {
         </div>
 
         {/* Text */}
-        <div className="flex flex-col gap-5 text-center">
+        <div ref={textRef} className="flex flex-col gap-5 text-center">
           <p
             className="font-inter italic leading-snug"
             style={{ color: "#670102", fontSize: 14 }}
@@ -76,7 +135,7 @@ export default function GiftSection() {
         </div>
 
         {/* Bank accounts */}
-        <div className="flex flex-col gap-14 w-full">
+        <div ref={accountsRef} className="flex flex-col gap-14 w-full">
           {ACCOUNTS.map((acc) => (
             <div key={acc.bank} className="flex flex-col items-center gap-4">
               <div className="flex flex-col items-center gap-1">

@@ -1,4 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface Props {
   brideFullName: string;
@@ -17,6 +24,117 @@ export default function CoupleSection({
   groomTitle,
   groomParents,
 }: Props) {
+  const introRef = useRef<HTMLDivElement>(null);
+  const bridePhotoRef = useRef<HTMLDivElement>(null);
+  const brideInfoRef = useRef<HTMLDivElement>(null);
+  const groomInfoRef = useRef<HTMLDivElement>(null);
+  const groomPhotoRef = useRef<HTMLDivElement>(null);
+  const brideBounceTweenRef = useRef<gsap.core.Tween | null>(null);
+  const groomBounceTweenRef = useRef<gsap.core.Tween | null>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Intro text — fade + slide up
+      gsap.from(introRef.current, {
+        opacity: 0,
+        y: 30,
+        duration: 1.6,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: introRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      // Bride: photo slides from left, info slides from right — simultaneously
+      gsap.from(bridePhotoRef.current, {
+        opacity: 0,
+        x: -60,
+        duration: 1.6,
+        ease: "power3.out",
+        onComplete: () => {
+          brideBounceTweenRef.current?.kill();
+          brideBounceTweenRef.current = gsap.to(bridePhotoRef.current, {
+            y: -12,
+            duration: 1.5,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+        },
+        scrollTrigger: {
+          trigger: bridePhotoRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+          onLeaveBack: () => {
+            brideBounceTweenRef.current?.kill();
+            brideBounceTweenRef.current = null;
+            gsap.set(bridePhotoRef.current, { y: 0 });
+          },
+        },
+      });
+
+      gsap.from(brideInfoRef.current, {
+        opacity: 0,
+        x: 60,
+        duration: 1.6,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: bridePhotoRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      // Groom: info slides from left, photo slides from right — simultaneously
+      gsap.from(groomInfoRef.current, {
+        opacity: 0,
+        x: -60,
+        duration: 1.6,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: groomInfoRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.from(groomPhotoRef.current, {
+        opacity: 0,
+        x: 60,
+        duration: 1.6,
+        ease: "power3.out",
+        onComplete: () => {
+          groomBounceTweenRef.current?.kill();
+          groomBounceTweenRef.current = gsap.to(groomPhotoRef.current, {
+            y: -12,
+            duration: 1.5,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+        },
+        scrollTrigger: {
+          trigger: groomInfoRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+          onLeaveBack: () => {
+            groomBounceTweenRef.current?.kill();
+            groomBounceTweenRef.current = null;
+            gsap.set(groomPhotoRef.current, { y: 0 });
+          },
+        },
+      });
+    });
+
+    return () => {
+      ctx.revert();
+      brideBounceTweenRef.current?.kill();
+      groomBounceTweenRef.current?.kill();
+    };
+  }, []);
+
   return (
     <section className="relative bg-white overflow-hidden py-14 px-6">
       {/* Background flower pattern */}
@@ -30,7 +148,7 @@ export default function CoupleSection({
       </div>
 
       {/* Intro text */}
-      <div className="relative z-10 text-center mb-12 px-4">
+      <div ref={introRef} className="relative z-10 text-center mb-12 px-4">
         <p className="font-inter italic text-[#5C2A2A] text-sm leading-relaxed">
           Dengan memohon rahmat dan ridho Allah SWT,
           <br />
@@ -41,7 +159,7 @@ export default function CoupleSection({
       {/* Bride — photo kiri, info kanan */}
       <div className="relative z-10 flex items-center gap-5 mb-14">
         {/* Photo + flower */}
-        <div className="relative shrink-0" style={{ width: 200, height: 350 }}>
+        <div ref={bridePhotoRef} className="relative shrink-0" style={{ width: 200, height: 350 }}>
           {/* Red flower — top left, behind photo */}
           <div
             className="absolute"
@@ -73,7 +191,7 @@ export default function CoupleSection({
         </div>
 
         {/* Info */}
-        <div className="flex-1 min-w-0">
+        <div ref={brideInfoRef} className="flex-1 min-w-0">
           <h2
             className="font-swirly text-[#8B1A1A] leading-tight"
             style={{ fontSize: 34 }}
@@ -91,7 +209,7 @@ export default function CoupleSection({
       {/* Groom — info kiri, photo kanan */}
       <div className="relative z-10 flex items-center gap-5">
         {/* Info */}
-        <div className="flex-1 min-w-0">
+        <div ref={groomInfoRef} className="flex-1 min-w-0">
           <h2
             className="font-swirly text-[#8B1A1A] leading-tight"
             style={{ fontSize: 34 }}
@@ -106,7 +224,7 @@ export default function CoupleSection({
         </div>
 
         {/* Photo + flower */}
-        <div className="relative shrink-0" style={{ width: 200, height: 350 }}>
+        <div ref={groomPhotoRef} className="relative shrink-0" style={{ width: 200, height: 350 }}>
           {/* Red flower — bottom right, behind photo */}
           <div
             className="absolute"

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import fs from "fs";
 import path from "path";
+import GalleryClient from "./GalleryClient";
 
 const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".avif"];
 
@@ -14,11 +15,15 @@ function getPngAspectRatio(filepath: string): number {
     const h = buf.readUInt32BE(20);
     return w / h;
   } catch {
-    return 3 / 4; // default portrait
+    return 3 / 4;
   }
 }
 
 type GalleryImage = { src: string; ar: number };
+
+type Row =
+  | { type: "pair"; left: GalleryImage; right?: GalleryImage }
+  | { type: "full"; img: GalleryImage };
 
 function getGalleryImages(): GalleryImage[] {
   const galleryDir = path.join(process.cwd(), "public", "gallery");
@@ -40,10 +45,6 @@ function getGalleryImages(): GalleryImage[] {
     return [];
   }
 }
-
-type Row =
-  | { type: "pair"; left: GalleryImage; right?: GalleryImage }
-  | { type: "full"; img: GalleryImage };
 
 function buildRows(images: GalleryImage[]): Row[] {
   const rows: Row[] = [];
@@ -90,84 +91,7 @@ export default function GallerySection() {
         />
       </div>
 
-      <div className="relative z-10 px-4 py-14">
-        {/* Title */}
-        <div className="text-center mb-10">
-          <p className="font-swirly text-[#8B1A1A]" style={{ fontSize: 36 }}>
-            Gallery of
-          </p>
-          <h2
-            className="font-swirly text-[#8B1A1A] leading-tight"
-            style={{ fontSize: 52 }}
-          >
-            Afta &amp; Fajri
-          </h2>
-        </div>
-
-        {/* Rows */}
-        <div className="flex flex-col gap-2">
-          {rows.map((row, rowIdx) =>
-            row.type === "full" ? (
-              <div
-                key={rowIdx}
-                className="relative w-full rounded-lg overflow-hidden"
-                style={{ aspectRatio: row.img.ar }}
-              >
-                <Image
-                  src={row.img.src}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="100vw"
-                />
-              </div>
-            ) : (
-              <div key={rowIdx} className="flex gap-2">
-                {/* Left */}
-                <div
-                  className="relative rounded-lg overflow-hidden"
-                  style={{
-                    flexGrow: row.left.ar,
-                    flexShrink: 0,
-                    flexBasis: 0,
-                    aspectRatio: row.left.ar,
-                  }}
-                >
-                  <Image
-                    src={row.left.src}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="50vw"
-                  />
-                </div>
-                {/* Right */}
-                {row.right ? (
-                  <div
-                    className="relative rounded-lg overflow-hidden"
-                    style={{
-                      flexGrow: row.right.ar,
-                      flexShrink: 0,
-                      flexBasis: 0,
-                      aspectRatio: row.right.ar,
-                    }}
-                  >
-                    <Image
-                      src={row.right.src}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="50vw"
-                    />
-                  </div>
-                ) : (
-                  <div style={{ flexGrow: row.left.ar }} />
-                )}
-              </div>
-            )
-          )}
-        </div>
-      </div>
+      <GalleryClient rows={rows} />
     </section>
   );
 }

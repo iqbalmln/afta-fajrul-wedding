@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type Wish = {
   id: string;
@@ -42,6 +46,53 @@ export default function WishForm({
   const [submitted, setSubmitted] = useState(!!existingWish);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const formCardRef = useRef<HTMLDivElement>(null);
+  const wishesListRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(titleRef.current, {
+        opacity: 0,
+        y: 30,
+        duration: 1.4,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: titleRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.from(formCardRef.current, {
+        opacity: 0,
+        y: 40,
+        scale: 0.95,
+        duration: 1.4,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: formCardRef.current,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.from(wishesListRef.current, {
+        opacity: 0,
+        y: 30,
+        duration: 1.4,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: wishesListRef.current,
+          start: "top 90%",
+          toggleActions: "play none none reverse",
+        },
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -89,6 +140,7 @@ export default function WishForm({
       <div className="relative z-10 flex flex-col px-5 pt-12 pb-10 gap-8">
         {/* Title */}
         <h2
+          ref={titleRef}
           className="font-swirly text-[#FFDCDC] text-center"
           style={{ fontSize: 40 }}
         >
@@ -97,6 +149,7 @@ export default function WishForm({
 
         {/* Form card */}
         <div
+          ref={formCardRef}
           className="rounded-2xl p-6 flex flex-col gap-6"
           style={{ backgroundColor: "#4F0703" }}
         >
@@ -170,7 +223,7 @@ export default function WishForm({
         </div>
 
         {/* Wishes list */}
-        <div className="flex flex-col rounded-xl overflow-y-auto" style={{ maxHeight: 340 }}>
+        <div ref={wishesListRef} className="flex flex-col rounded-xl overflow-y-auto" style={{ maxHeight: 340 }}>
           {wishes.length === 0 ? (
             <p className="text-center text-white/50 text-sm py-6">
               No wishes yet. Be the first!

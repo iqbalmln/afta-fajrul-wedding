@@ -28,9 +28,10 @@ function pad(n: number) {
 }
 
 export default function Countdown({ targetDate }: Props) {
-  const [time, setTime] = useState<TimeLeft>(calculate(targetDate));
+  const [time, setTime] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
+    setTime(calculate(targetDate));
     const id = setInterval(() => setTime(calculate(targetDate)), 1000);
     return () => clearInterval(id);
   }, [targetDate]);
